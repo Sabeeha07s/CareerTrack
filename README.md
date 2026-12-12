@@ -212,12 +212,23 @@ Other AI assistance was also used during development for implementation guidance
 
 ## 10. Screenshots
 
-Screenshots of the following application screens will be included in the repository:
+### Login Page
+![Login Page](login.png.png)
 
-- Login page.
-- Signup page.
-- Application dashboard.
-- Application management.
+### Signup Page
+![Signup Page](signup.png)
+
+### Application Dashboard
+![Application Dashboard](dashboard.png)
+
+### Adding an Application
+![Adding an Application](adding%20application.png)
+
+### Adding a Company
+![Adding a Company](adding%20company.png)
+
+### Companies with Application Status
+![Companies with Status](companies%20with%20status.png)
 
 ## 11. Author
 
