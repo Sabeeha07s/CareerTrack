@@ -213,7 +213,7 @@ Other AI assistance was also used during development for implementation guidance
 ## 10. Screenshots
 
 ### Login Page
-![Login Page](https://github.com/Sabeeha07s/CareerTrack/blob/main/login.png.png?raw=true)
+![Login Page](./login.png..png)
 
 ### Signup Page
 ![Signup Page](signup.png)
