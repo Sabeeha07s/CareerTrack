@@ -1,111 +1,226 @@
 # CareerTrack – Job & Internship Application Tracker
 
-CareerTrack is a MERN stack web application that helps users organize and track their job and internship applications in one place.
+## 1. Project Description
 
-## Features
+CareerTrack is a MERN stack web application designed to help users manage and track their job and internship applications.
 
-- **Dashboard:** View total applications and application status statistics.
-- **Add Applications:** Save company name, job role, application status, and date.
-- **Edit Applications:** Update existing application details.
-- **Delete Applications:** Remove applications when they are no longer needed.
-- **Search:** Find applications by company name or job role.
-- **Filter:** Filter applications by status.
-- **Validation:** Prevent submission when required fields are empty.
-- **Database Storage:** Store application records in MongoDB.
+Users can create an account, log in, and maintain their own application records through a simple dashboard.
 
-## Tech Stack
+## 2. Features
 
-**Frontend**
+- User registration and login.
+- Password hashing using bcryptjs.
+- JWT-based authentication.
+- User-specific application records.
+- Add new job and internship applications.
+- Edit existing applications.
+- Delete applications.
+- Track application status:
+  - Applied
+  - Interview
+  - Selected
+  - Rejected
+- Search applications by company name or job role.
+- Filter applications by status.
+- Dashboard statistics.
+- MongoDB database persistence.
+- Responsive user interface.
+
+## 3. Technologies Used
+
+### Frontend
 - React.js
 - Vite
+- JavaScript
 - CSS
 
-**Backend**
+### Backend
 - Node.js
 - Express.js
+- MongoDB
 - Mongoose
+- bcryptjs
+- JSON Web Token (JWT)
+- dotenv
+- CORS
 
-**Database**
-- MongoDB Atlas
+## 4. Application Architecture
 
-## Project Structure
+CareerTrack follows a client-server architecture.
+
+1. **React frontend:** Displays the login, signup and application dashboard.
+2. **Node.js and Express.js backend:** Handles authentication and application API requests.
+3. **MongoDB:** Stores user accounts and application records.
+4. **Mongoose:** Defines database models and manages database operations.
+5. **JWT:** Provides token-based authentication for protected API routes.
+6. **bcryptjs:** Hashes user passwords before storing them.
+
+### Project Structure
 
 ```text
 CareerTrack/
 ├── backend/
 │   ├── models/
-│   │   └── Application.js
+│   │   ├── Application.js
+│   │   └── User.js
 │   ├── index.js
-│   └── package.json
+│   ├── package.json
+│   └── .env
 │
 ├── frontend/
-│   ├── public/
 │   ├── src/
-│   │   ├── assets/
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   ├── index.css
 │   │   └── main.jsx
-│   └── package.json
+│   ├── package.json
+│   └── index.html
 │
-├── .gitignore
-├── package.json
-└── package-lock.json
+├── README.md
+└── .gitignore
 ```
 
-## Getting Started
+## 5. Installation and Setup
 
-### 1. Clone the repository
+### Prerequisites
+
+- Node.js and npm
+- MongoDB database
+- Git
+
+### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/Sabeeha07s/CareerTrack.git
 cd CareerTrack
 ```
 
-### 2. Set up the backend
+### Step 2: Install backend dependencies
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file inside the `backend` folder and add your MongoDB connection string:
+### Step 3: Configure environment variables
+
+Create a `.env` file inside the backend directory.
+
+Add the following configuration:
 
 ```env
 MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_random_secret
+PORT=5000
 ```
 
-Start the backend:
+Use your own MongoDB connection string and a securely generated JWT secret.
+
+Never upload your `.env` file to GitHub.
+
+### Step 4: Start the backend
+
+From the backend directory, run:
 
 ```bash
 node index.js
 ```
 
-### 3. Set up the frontend
+The backend runs at:
 
-Open a separate terminal:
+`http://localhost:5000`
+
+### Step 5: Install frontend dependencies
+
+Open another terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
 npm install
+```
+
+### Step 6: Start the frontend
+
+```bash
 npm run dev
 ```
 
-Open the local URL displayed by Vite in your browser.
+Open the application at:
 
-## Application Status Options
+`http://localhost:5173`
 
-- Applied
-- Interview
-- Selected
-- Rejected
+## 6. API Endpoints
 
-## Future Improvements
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Check backend status |
+| POST | `/api/auth/signup` | Register a new user |
+| POST | `/api/auth/login` | Authenticate a user |
+| POST | `/api/applications` | Add an application |
+| GET | `/api/applications` | Fetch logged-in user's applications |
+| PUT | `/api/applications/:id` | Update an application |
+| DELETE | `/api/applications/:id` | Delete an application |
 
-- User authentication and individual accounts.
-- Application reminders and notifications.
-- Advanced analytics and reporting.
+Application routes require a valid JWT bearer token.
 
-## Author
+## 7. Testing and Debugging
 
-Developed as a MERN Stack project for managing job and internship applications.
+The following workflows were tested during development:
+
+- Backend health endpoint.
+- User registration and login.
+- Adding an application.
+- Application persistence after browser refresh.
+- Editing an application.
+- Deleting an application.
+- Dashboard statistics.
+- Application records scoped to authenticated users.
+
+## 8. AI Development Experience – Code0
+
+Code0, the required VS Code extension, was used during development to assist with understanding and reviewing the project.
+
+### Activity 1: Project Structure Analysis
+
+- **Task:** Asked Code0 to explain the existing project structure.
+- **How it helped:** Provided an overview of the frontend and backend organization.
+- **Independent verification:** Checked the actual project folders and model files in VS Code.
+- **Outcome:** Improved understanding of the project architecture. The initial analysis was incomplete, so the files were checked independently.
+
+### Activity 2: Feature Summary
+
+- **Task:** Asked Code0 to summarize the application's existing features.
+- **How it helped:** Provided a summary of the application's functionality.
+- **Independent verification:** Compared the summary with the React components and backend routes.
+- **Outcome:** Identified the implemented application features.
+
+### Activity 3: Code Review
+
+- **Task:** Asked Code0 to review the project for potential bugs, validation issues and error handling.
+- **How it helped:** Highlighted areas that needed further inspection.
+- **Independent verification:** Reviewed the relevant source code and tested application workflows.
+- **Outcome:** Identified possible improvements and areas requiring additional validation.
+
+Other AI assistance was also used during development for implementation guidance, debugging and explanations. Code0 was used for the activities described above; it was not used to make the authentication code changes documented in this project.
+
+## 9. Known Limitations
+
+- Email-based password reset is not implemented.
+- The frontend uses a local development API URL.
+- The application has not been deployed for production use.
+- Automated test-suite coverage is not yet implemented.
+
+## 10. Screenshots
+
+Screenshots of the following application screens will be included in the repository:
+
+- Login page.
+- Signup page.
+- Application dashboard.
+- Application management.
+
+## 11. Author
+
+**Shaik Sabeeha Tasleem**
+
+GitHub: https://github.com/Sabeeha07s/CareerTrack

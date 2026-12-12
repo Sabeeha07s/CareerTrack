@@ -2,9 +2,31 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 
-const API_URL = 'http://localhost:5000/api/applications';
+const API_URL = 'http://localhost:5000/api';
+const APPLICATIONS_URL = `${API_URL}/applications`;
 
 function App() {
+  // Authentication state
+  const [token, setToken] = useState(
+    () => localStorage.getItem('careertrack_token')
+  );
+
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('careertrack_user')) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [authMode, setAuthMode] = useState('login');
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+
+  // Application state
   const [applications, setApplications] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [company, setCompany] = useState('');
@@ -14,30 +36,129 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('All');
 
-  // Fetch applications from MongoDB
-  const fetchApplications = async () => {
+  // Common authorization headers
+  const getAuthHeaders = () => ({
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`
+  });
+
+  // Logout
+  const logout = () => {
+    localStorage.removeItem('careertrack_token');
+    localStorage.removeItem('careertrack_user');
+
+    setToken(null);
+    setUser(null);
+    setApplications([]);
+    setShowForm(false);
+    setLoading(true);
+    setAuthError('');
+  };
+
+  // Login and signup
+  const handleAuth = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+
+    if (!authEmail.trim() || !authPassword) {
+      setAuthError('Please enter your email and password.');
+      return;
+    }
+
+    if (authMode === 'signup' && !authName.trim()) {
+      setAuthError('Please enter your name.');
+      return;
+    }
+
+    if (authMode === 'signup' && authPassword.length < 6) {
+      setAuthError('Password must contain at least 6 characters.');
+      return;
+    }
+
+    setAuthLoading(true);
+
     try {
-      const response = await fetch(API_URL);
+      const endpoint =
+        authMode === 'signup' ? '/auth/signup' : '/auth/login';
+
+      const body =
+        authMode === 'signup'
+          ? {
+              name: authName.trim(),
+              email: authEmail.trim(),
+              password: authPassword
+            }
+          : {
+              email: authEmail.trim(),
+              password: authPassword
+            };
+
+      const response = await fetch(`${API_URL}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
       const data = await response.json();
 
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Authentication failed.');
+      }
+
+      if (!data.token || !data.user) {
+        throw new Error('Invalid response from the server.');
+      }
+
+      localStorage.setItem('careertrack_token', data.token);
+      localStorage.setItem('careertrack_user', JSON.stringify(data.user));
+
+      setToken(data.token);
+      setUser(data.user);
+      setAuthPassword('');
+      setAuthError('');
+    } catch (error) {
+      setAuthError(error.message || 'Unable to connect to the backend.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // Fetch only the logged-in user's applications
+  const fetchApplications = async () => {
+    try {
+      const response = await fetch(APPLICATIONS_URL, {
+        headers: getAuthHeaders()
+      });
+
+      const data = await response.json();
+
+      if (response.status === 401 || response.status === 403) {
+        logout();
+        return;
+      }
+
       if (!response.ok) {
-        throw new Error(data.message || 'Failed to fetch applications');
+        throw new Error(data.message || 'Failed to fetch applications.');
       }
 
       setApplications(data.data || []);
     } catch (error) {
       console.error('Error fetching applications:', error);
-      alert('Unable to load applications. Please check the backend.');
+      alert(error.message || 'Unable to load applications.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchApplications();
-  }, []);
+    if (token) {
+      fetchApplications();
+    } else {
+      setLoading(false);
+    }
+  }, [token]);
 
-  // Add a new application
+  // Add application
   const addApplication = async () => {
     if (!company.trim() || !role.trim()) {
       alert('Please enter company name and job role.');
@@ -45,11 +166,9 @@ function App() {
     }
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(APPLICATIONS_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           company: company.trim(),
           role: role.trim(),
@@ -58,6 +177,11 @@ function App() {
       });
 
       const data = await response.json();
+
+      if (response.status === 401 || response.status === 403) {
+        logout();
+        return;
+      }
 
       if (!response.ok || !data.success) {
         alert(data.message || 'Unable to add application.');
@@ -71,12 +195,12 @@ function App() {
       setShowForm(false);
 
       alert('Application added successfully!');
-    } catch (error) {
+    } catch {
       alert('Unable to connect to the backend.');
     }
   };
 
-  // Edit an existing application
+  // Edit application
   const editApplication = async (app) => {
     const newCompany = prompt('Enter company name:', app.company);
     if (newCompany === null) return;
@@ -108,11 +232,9 @@ function App() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/${app._id}`, {
+      const response = await fetch(`${APPLICATIONS_URL}/${app._id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           company: newCompany.trim(),
           role: newRole.trim(),
@@ -121,6 +243,11 @@ function App() {
       });
 
       const data = await response.json();
+
+      if (response.status === 401 || response.status === 403) {
+        logout();
+        return;
+      }
 
       if (!response.ok || !data.success) {
         alert(data.message || 'Unable to update application.');
@@ -134,12 +261,12 @@ function App() {
       );
 
       alert('Application updated successfully!');
-    } catch (error) {
+    } catch {
       alert('Unable to update application.');
     }
   };
 
-  // Delete an application
+  // Delete application
   const deleteApplication = async (id) => {
     const confirmDelete = window.confirm(
       'Are you sure you want to delete this application?'
@@ -148,11 +275,17 @@ function App() {
     if (!confirmDelete) return;
 
     try {
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: 'DELETE'
+      const response = await fetch(`${APPLICATIONS_URL}/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
       });
 
       const data = await response.json();
+
+      if (response.status === 401 || response.status === 403) {
+        logout();
+        return;
+      }
 
       if (!response.ok || !data.success) {
         alert(data.message || 'Unable to delete application.');
@@ -164,12 +297,12 @@ function App() {
       );
 
       alert('Application deleted successfully!');
-    } catch (error) {
+    } catch {
       alert('Unable to delete application.');
     }
   };
 
-  // Search and filter applications
+  // Search and filter
   const filteredApplications = applications.filter((app) => {
     const search = searchTerm.toLowerCase().trim();
 
@@ -183,16 +316,100 @@ function App() {
     return matchesSearch && matchesStatus;
   });
 
+  // Login and signup screen
+  if (!token) {
+    return (
+      <div className="auth-page">
+        <div className="auth-card">
+          <h1>CareerTrack</h1>
+          <p className="auth-subtitle">
+            Your personal job & internship application tracker
+          </p>
+
+          <h2>
+            {authMode === 'login' ? 'Welcome Back!' : 'Create Your Account'}
+          </h2>
+
+          <p>
+            {authMode === 'login'
+              ? 'Login to manage your applications.'
+              : 'Sign up to start tracking your career journey.'}
+          </p>
+
+          <form onSubmit={handleAuth}>
+            {authMode === 'signup' && (
+              <input
+                type="text"
+                placeholder="Full Name"
+                value={authName}
+                onChange={(e) => setAuthName(e.target.value)}
+                required
+              />
+            )}
+
+            <input
+              type="email"
+              placeholder="Email Address"
+              value={authEmail}
+              onChange={(e) => setAuthEmail(e.target.value)}
+              required
+            />
+
+            <input
+              type="password"
+              placeholder="Password"
+              value={authPassword}
+              onChange={(e) => setAuthPassword(e.target.value)}
+              required
+              minLength={6}
+            />
+
+            {authError && (
+              <p className="auth-error">{authError}</p>
+            )}
+
+            <button type="submit" disabled={authLoading}>
+              {authLoading
+                ? 'Please wait...'
+                : authMode === 'login'
+                  ? 'Login'
+                  : 'Create Account'}
+            </button>
+          </form>
+
+          <p className="auth-switch">
+            {authMode === 'login'
+              ? "Don't have an account?"
+              : 'Already have an account?'}
+            {' '}
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode(authMode === 'login' ? 'signup' : 'login');
+                setAuthError('');
+              }}
+            >
+              {authMode === 'login' ? 'Sign Up' : 'Login'}
+            </button>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Dashboard
   return (
     <div className="app">
       <header>
         <h1>CareerTrack</h1>
         <p>Your personal job & internship application tracker</p>
+        <p>Welcome, {user?.name || user?.email || 'User'}!</p>
+        <button onClick={logout}>Logout</button>
       </header>
 
       <main>
         <h2>Dashboard</h2>
-        <p>Welcome! Track all your job and internship applications here.</p>
+        <p>Track all your job and internship applications here.</p>
 
         <div className="stats">
           <div className="stat-card">
